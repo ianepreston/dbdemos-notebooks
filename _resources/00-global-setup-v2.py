@@ -284,9 +284,26 @@ class DBDemos():
         
         split_choices = ['train', 'val', 'test']
         split_probabilities = [0.7, 0.2, 0.1]  # 70% train, 20% val, 10% test
-        # Add a new column with random assignments
         import numpy as np
-        df['_automl_split_col'] = np.random.choice(split_choices, size=len(df), p=split_probabilities)
+        # Stratify on target_col when provided so each split sees every class —
+        # otherwise small samples can land an entire class in one split and
+        # mlflow.evaluate's log_loss check downstream errors out on the shape mismatch.
+        stratified = False
+        if target_col is not None and target_col in df.columns:
+            from sklearn.model_selection import train_test_split
+            try:
+                _, temp_idx = train_test_split(df.index, test_size=sum(split_probabilities[1:]), stratify=df[target_col], random_state=42)
+                test_share = split_probabilities[2] / sum(split_probabilities[1:])
+                val_idx, test_idx = train_test_split(temp_idx, test_size=test_share, stratify=df.loc[temp_idx, target_col], random_state=42)
+                df['_automl_split_col'] = 'train'
+                df.loc[val_idx, '_automl_split_col'] = 'val'
+                df.loc[test_idx, '_automl_split_col'] = 'test'
+                stratified = True
+            except ValueError:
+                # Falls back to random if any class has too few samples to stratify.
+                pass
+        if not stratified:
+            df['_automl_split_col'] = np.random.choice(split_choices, size=len(df), p=split_probabilities)
         import uuid
         import os
         random_path = f"/tmp/{uuid.uuid4().hex}/dataset.parquet"

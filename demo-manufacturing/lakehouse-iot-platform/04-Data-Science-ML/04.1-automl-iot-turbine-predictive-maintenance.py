@@ -261,7 +261,7 @@ except Exception as e:
     if "cannot import name 'automl'" in str(e) or 'method_whitelist' in str(e):
         # Note: cannot import name 'automl' from 'databricks' likely means you're using serverless. Dbdemos doesn't support autoML serverless API - this will be improved soon.
         # Adding a temporary workaround to make sure it works well for now - ignore this for classic run
-        DBDemos.create_mockup_automl_run(f"{xp_path}/{xp_name}", training_dataset.toPandas())
+        DBDemos.create_mockup_automl_run(f"{xp_path}/{xp_name}", training_dataset.toPandas(), target_col="abnormal_sensor")
     else:
         raise e
 
