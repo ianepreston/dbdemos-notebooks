@@ -19,7 +19,7 @@
 
 # COMMAND ----------
 
-# MAGIC %pip install mlflow==3.1.1 databricks-sdk==0.59.0
+# MAGIC %pip install mlflow==3.1.1 databricks-sdk==0.59.0 databricks-automl-runtime==0.2.21 lightgbm==4.5.0 scikit-learn==1.4.2 category-encoders==2.6.3 cloudpickle==2.2.1 holidays==0.54 defusedxml==0.7.1 scipy==1.13.1 shap==0.46.0 matplotlib==3.8.4 lz4==4.3.2 cffi==1.16.0 networkx==3.2.1 psutil==5.9.0 pyarrow==15.0.2
 
 # COMMAND ----------
 
@@ -50,7 +50,7 @@ mlflow.set_registry_uri('databricks-uc')
 #                                                                                                    Stage/version  
 #                                                                                       Model name         |        
 #                                                                                           |              |        
-predict_maintenance = mlflow.pyfunc.spark_udf(spark, f"models:/{catalog}.{db}.dbdemos_turbine_maintenance@prod", "string", env_manager='virtualenv')
+predict_maintenance = mlflow.pyfunc.spark_udf(spark, f"models:/{catalog}.{db}.dbdemos_turbine_maintenance@prod", "string", env_manager='local')
 #We can use the function in SQL
 spark.udf.register("predict_maintenance", predict_maintenance)
 columns = predict_maintenance.metadata.get_input_schema().input_names()
